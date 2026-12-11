@@ -85,3 +85,7 @@ MIT
 ## Limitations
 
 Perceptual hashes are similarity signals, not proof of identity or ownership. Rotation, mirroring, and heavy cropping can reduce accuracy.
+
+## Support
+
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
