@@ -1,0 +1,32 @@
+name: GitHub Packages
+
+# Manual mirror of the latest released version to GitHub Packages.
+# Release does this automatically for every new tag; use this to backfill or retry.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check out the latest release tag
+        run: |
+          cp .github/scripts/mirror-to-github-packages.sh "$RUNNER_TEMP/mirror.sh"
+          git checkout "$(git describe --tags --abbrev=0 --match 'v*.*.*')"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-package-lock; fi
+      - run: npm run build --if-present
+      - name: Mirror to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash "$RUNNER_TEMP/mirror.sh"

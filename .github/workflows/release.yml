@@ -6,8 +6,9 @@ on:
       - "v*.*.*"
 
 permissions:
-  contents: read
-  id-token: write
+  contents: write # create the GitHub release
+  id-token: write # npm provenance
+  packages: write # mirror to GitHub Packages
 
 jobs:
   publish:
@@ -48,3 +49,11 @@ jobs:
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/create-github-release.sh
+      - name: Mirror to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/mirror-to-github-packages.sh
