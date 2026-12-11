@@ -1,13 +1,17 @@
 # photo-hash
 
-## Module format
-
-This package supports both ESM and CommonJS. CommonJS calls return the same Promises as the ESM API; hash comparison helpers remain synchronous.
-
+[![npm version](https://img.shields.io/npm/v/photo-hash.svg)](https://www.npmjs.com/package/photo-hash)
+[![npm downloads](https://img.shields.io/npm/dm/photo-hash.svg)](https://www.npmjs.com/package/photo-hash)
+[![CI](https://github.com/vjymisal0/photo-hash/actions/workflows/ci.yml/badge.svg)](https://github.com/vjymisal0/photo-hash/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Detect near-duplicate photos using a perceptual difference hash (dHash). Two images of the same content - even resized, recompressed, or lightly edited - hash to nearly the same value, while unrelated images hash very differently.
 
 Useful for deduplicating photo libraries, catching re-uploaded images, or flagging near-identical submissions.
+
+## Module format
+
+This package supports both ESM and CommonJS. CommonJS calls return the same Promises as the ESM API; hash comparison helpers remain synchronous.
 
 ## Install
 
