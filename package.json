@@ -1,7 +1,10 @@
 {
   "name": "photo-hash",
-  "version": "1.0.7",
-  "funding": "https://github.com/sponsors/vjymisal0",
+  "version": "1.0.8",
+  "funding": [
+    "https://github.com/sponsors/vjymisal0",
+    "https://buymeacoffee.com/vjymisal0"
+  ],
   "description": "Detect near-duplicate photos using a perceptual difference hash (dHash) - robust to resizing and recompression",
   "type": "module",
   "main": "./src/index.js",
