@@ -78,17 +78,15 @@ Tested against real camera photos, not just synthetic fixtures:
 
 This is why the default threshold is `0.9`: it comfortably catches resized/recompressed duplicates while staying well clear of unrelated photos, which typically land in the 0.45-0.56 range purely by chance (a 64-bit hash has no signal left once the underlying content differs).
 
-## Known limitation
+## Limitations
+
+Perceptual hashes are similarity signals, not proof of identity or ownership. Rotation, mirroring, and heavy cropping can reduce accuracy.
 
 **dHash is not robust to rotation, mirroring, or heavy cropping.** A photo rotated 90° or flipped horizontally hashes almost as differently as a completely unrelated photo, because the hash encodes horizontal brightness gradients that rotation and mirroring scramble. If your use case needs to catch rotated or cropped duplicates, you'd need to also hash rotated/flipped variants of each candidate and compare against all of them - this library doesn't do that for you.
 
 ## License
 
 MIT
-
-## Limitations
-
-Perceptual hashes are similarity signals, not proof of identity or ownership. Rotation, mirroring, and heavy cropping can reduce accuracy.
 
 ## Support
 
