@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Raise `engines.node` to `>=20.9.0`. The `sharp` 0.35 dependency already required Node 20.9.0, so Node 18 never worked; the field now says so.
+
 ## 1.0.9
 
 - Set the npm `author` field to Vijay Misal (https://github.com/vjymisal0).
