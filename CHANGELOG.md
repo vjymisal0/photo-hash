@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.10
 
 - Raise `engines.node` to `>=20.9.0`. The `sharp` 0.35 dependency already required Node 20.9.0, so Node 18 never worked; the field now says so.
+- Update sharp to 0.35.6.
+- README follows the package standard: default badge style, License and Support sections.
 
 ## 1.0.9
 
