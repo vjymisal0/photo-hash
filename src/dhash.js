@@ -1,5 +1,8 @@
 import sharp from 'sharp';
 
+const HEX_DIGITS = '0123456789abcdef';
+const HEX_PATTERN = /^[0-9a-f]+$/i;
+
 /**
  * Computes a difference hash (dHash) for an image: shrinks it to a tiny
  * grayscale grid and encodes whether each pixel is brighter than its
@@ -19,20 +22,36 @@ export async function computeDHash(imageBuffer, hashSize = 8) {
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  let bits = '';
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < hashSize; x++) {
-      const left = data[y * width + x];
-      const right = data[y * width + x + 1];
-      bits += left > right ? '1' : '0';
+  // Digits are joined in chunks, so a large hashSize does not fill the heap with single characters.
+  const totalBits = hashSize ** 2;
+  let hex = '';
+  let digits = [];
+  let digit = 0;
+  for (let i = 0; i < totalBits; i++) {
+    const at = Math.floor(i / hashSize) * width + (i % hashSize);
+    if (data[at] > data[at + 1]) digit |= 8 >> (i % 4);
+    if (i % 4 === 3 || i === totalBits - 1) {
+      digits.push(HEX_DIGITS[digit]);
+      digit = 0;
+    }
+    if (digits.length === 4096) {
+      hex += digits.join('');
+      digits = [];
     }
   }
+  return hex + digits.join('');
+}
 
-  let hex = '';
-  for (let i = 0; i < bits.length; i += 4) {
-    hex += parseInt(bits.slice(i, i + 4).padEnd(4, '0'), 2).toString(16);
-  }
-  return hex;
+/**
+ * Number of bits in a hash. An odd hashSize leaves the last hex digit padded with
+ * zeros (25 bits in 7 digits), and those zeros are not part of the hash.
+ * @param {string} hash
+ * @returns {number}
+ */
+function countBits(hash) {
+  const bits = hash.length * 4;
+  const square = Math.floor(Math.sqrt(bits)) ** 2;
+  return Math.ceil(square / 4) === hash.length ? square : bits;
 }
 
 /**
@@ -42,8 +61,14 @@ export async function computeDHash(imageBuffer, hashSize = 8) {
  * @returns {number}
  */
 export function hammingDistance(hashA, hashB) {
+  if (typeof hashA !== 'string' || typeof hashB !== 'string') {
+    throw new TypeError('Hashes must be hex strings');
+  }
   if (hashA.length !== hashB.length) {
     throw new Error('Hashes must be the same length to compare');
+  }
+  if (!HEX_PATTERN.test(hashA) || !HEX_PATTERN.test(hashB)) {
+    throw new Error('Hashes must be hex strings');
   }
 
   let distance = 0;
@@ -62,10 +87,11 @@ export function hammingDistance(hashA, hashB) {
  * score, where 1 means identical hashes.
  * @param {string} hashA
  * @param {string} hashB
+ * @param {number} [totalBits] - Bits in each hash. Worked out from the length when left out.
  * @returns {number}
  */
-export function similarity(hashA, hashB) {
+export function similarity(hashA, hashB, totalBits) {
   const distance = hammingDistance(hashA, hashB);
-  const totalBits = hashA.length * 4;
+  totalBits ??= countBits(hashA);
   return 1 - distance / totalBits;
 }

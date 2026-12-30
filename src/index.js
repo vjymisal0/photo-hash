@@ -3,6 +3,31 @@ import { computeDHash, hammingDistance, similarity as similarityOf } from './dha
 
 export { hammingDistance };
 
+const DEFAULT_HASH_SIZE = 8;
+
+function checkOptions(options) {
+  if (options === null || typeof options !== 'object') {
+    throw new TypeError('options must be an object');
+  }
+  const { hashSize } = options;
+  if (hashSize === undefined || hashSize === null) return;
+  if (typeof hashSize !== 'number') {
+    throw new TypeError(`options.hashSize must be a number, got ${typeof hashSize}`);
+  }
+  if (!Number.isInteger(hashSize) || hashSize < 1) {
+    throw new RangeError(`options.hashSize must be a whole number, 1 or more, got ${hashSize}`);
+  }
+}
+
+function checkThreshold(threshold) {
+  if (typeof threshold !== 'number') {
+    throw new TypeError(`threshold must be a number, got ${threshold === null ? 'null' : typeof threshold}`);
+  }
+  if (!(threshold >= 0 && threshold <= 1)) {
+    throw new RangeError(`threshold must be between 0 and 1, got ${threshold}`);
+  }
+}
+
 /**
  * Computes a difference hash (dHash) for an image as a hex string.
  * Same-content images (resized, recompressed, minor edits) produce hashes
@@ -12,8 +37,9 @@ export { hammingDistance };
  * @returns {Promise<string>}
  */
 export async function getImageHash(input, options = {}) {
+  checkOptions(options);
   const buffer = await loadImageBuffer(input);
-  return computeDHash(buffer, options.hashSize ?? 8);
+  return computeDHash(buffer, options.hashSize ?? DEFAULT_HASH_SIZE);
 }
 
 /**
@@ -39,7 +65,7 @@ export async function compareImages(inputA, inputB, options = {}) {
     hashA,
     hashB,
     hammingDistance: hammingDistance(hashA, hashB),
-    similarity: similarityOf(hashA, hashB),
+    similarity: similarityOf(hashA, hashB, (options.hashSize ?? DEFAULT_HASH_SIZE) ** 2),
   };
 }
 
@@ -54,6 +80,7 @@ export async function compareImages(inputA, inputB, options = {}) {
  * @returns {Promise<boolean>}
  */
 export async function isDuplicate(inputA, inputB, threshold = 0.9, options = {}) {
+  checkThreshold(threshold);
   const result = await compareImages(inputA, inputB, options);
   return result.similarity >= threshold;
 }

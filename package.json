@@ -1,6 +1,6 @@
 {
   "name": "photo-hash",
-  "version": "1.0.10",
+  "version": "1.1.0",
   "funding": [
     "https://github.com/sponsors/vjymisal0",
     "https://buymeacoffee.com/vjymisal0"
@@ -41,7 +41,7 @@
     "type": "git",
     "url": "git+https://github.com/vjymisal0/photo-hash.git"
   },
-  "homepage": "https://github.com/vjymisal0/photo-hash#readme",
+  "homepage": "https://photo-hash.vijaymisal.tech",
   "bugs": {
     "url": "https://github.com/vjymisal0/photo-hash/issues"
   },

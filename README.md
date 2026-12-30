@@ -19,7 +19,7 @@ This package supports both ESM and CommonJS. CommonJS calls return the same Prom
 npm install photo-hash
 ```
 
-Requires Node.js >= 18. Uses [`sharp`](https://sharp.pixelplumbing.com/) internally.
+Requires Node.js >= 20.9. Uses [`sharp`](https://sharp.pixelplumbing.com/) internally.
 
 ## Usage
 
@@ -31,7 +31,7 @@ const hash = await getImageHash('photo.jpg'); // e.g. '1eba8b0b0b1f1e32'
 
 // Compare two images directly.
 const result = await compareImages('photo.jpg', 'photo-resized.jpg');
-// { hashA: '...', hashB: '...', hammingDistance: 5, similarity: 0.92 }
+// { hashA: '...', hashB: '...', hammingDistance: 5, similarity: 0.921875 }
 
 // Or just ask the yes/no question.
 if (await isDuplicate('photo.jpg', 'photo-resized.jpg')) {
@@ -48,7 +48,7 @@ All image-accepting functions take a file path (`string`), an `http(s)` URL (`st
 
 ### `getImageHash(input, options?)`
 
-Returns `Promise<string>` - a hex-encoded dHash. Default is a 64-bit hash (16 hex characters); pass `{ hashSize: 16 }` for a more discriminating 256-bit hash.
+Returns `Promise<string>` - a hex-encoded dHash. Default is a 64-bit hash (16 hex characters); pass `{ hashSize: 16 }` for a more discriminating 256-bit hash. `hashSize` must be a whole number, 1 or more; the hash has `hashSize` x `hashSize` bits. Only compare hashes made with the same `hashSize`.
 
 ### `compareImages(inputA, inputB, options?)`
 
@@ -56,11 +56,15 @@ Returns `Promise<{ hashA, hashB, hammingDistance, similarity }>`.
 
 ### `isDuplicate(inputA, inputB, threshold?, options?)`
 
-Returns `Promise<boolean>` - `true` when similarity is at or above `threshold` (default `0.9`).
+Returns `Promise<boolean>` - `true` when similarity is at or above `threshold` (default `0.9`, from 0 to 1). `options` is the fourth argument: `isDuplicate(a, b, 0.9, { hashSize: 16 })`.
 
 ### `similarity(hashA, hashB)` / `hammingDistance(hashA, hashB)`
 
 Compare two already-computed hashes directly - no image processing, useful when you've stored hashes for a large library and want to compare against a new upload without re-hashing everything.
+
+### Errors
+
+The image functions reject with a `TypeError` when `options`, `hashSize`, `threshold` or the image has the wrong type, and with a `RangeError` when a number is out of range. `similarity` and `hammingDistance` throw when a hash is not a hex string or the two lengths differ.
 
 ## Calibrated against real photos
 
@@ -83,6 +87,9 @@ This is why the default threshold is `0.9`: it comfortably catches resized/recom
 Perceptual hashes are similarity signals, not proof of identity or ownership. Rotation, mirroring, and heavy cropping can reduce accuracy.
 
 **dHash is not robust to rotation, mirroring, or heavy cropping.** A photo rotated 90° or flipped horizontally hashes almost as differently as a completely unrelated photo, because the hash encodes horizontal brightness gradients that rotation and mirroring scramble. If your use case needs to catch rotated or cropped duplicates, you'd need to also hash rotated/flipped variants of each candidate and compare against all of them - this library doesn't do that for you.
+
+- **Flat pictures look alike.** A bit is 1 only when a cell is brighter than the cell on its right. An all-black and an all-white picture both hash to zeros, so they count as duplicates, and pages that are mostly blank can come close.
+- **EXIF orientation is not applied.** A phone photo stored sideways with an orientation tag hashes as it is stored, so it does not match an upright copy without the tag. Apply the orientation first, for example with sharp's `autoOrient()`.
 
 ## License
 
